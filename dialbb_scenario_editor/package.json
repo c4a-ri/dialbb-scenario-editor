@@ -1,17 +1,16 @@
 {
   "name": "dialbb-scenario-editor",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "DialBB Scenario Editor for creating and editing scenarios",
   "main": "main.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "editor": "electron .",
     "editor-en": "electron . --lang=en",
-    "prebuild": "node scripts/prebuild.js",
     "postbuild": "node scripts/postbuild.js",
-    "build-win": "npm run prebuild && electron-builder --win --x64 && npm run postbuild",
-    "build-mac": "npm run prebuild && electron-builder --mac --x64 && npm run postbuild",
-    "build-linux": "npm run prebuild && electron-builder --linux --x64 && npm run postbuild"
+    "build-win": "electron-builder --win --x64 && npm run postbuild",
+    "build-mac": "electron-builder --mac --x64 && npm run postbuild",
+    "build-linux": "electron-builder --linux --x64 && npm run postbuild"
   },
   "keywords": [],
   "author": "Mikio Nakano",

@@ -27,7 +27,6 @@ import {
  } from "rete-history-plugin";
  
 import { easeInOut } from "popmotion";
-import { insertableNodes } from "./insert-node";
 import { exportGraph } from "./outputData";
 
 import { Modules } from "./modules";
@@ -110,11 +109,21 @@ export async function createEditor(container: HTMLElement) {
       const { editor } = context;
       if (source && target) {
         // console.log('addConnection:'+source.key+'==>'+target.key)
+        const s_node = editor.getNode(source.nodeId);
+        if (!s_node) {
+          console.log('Node not found: ${source.nodeId}')
+          return false;
+        }
+        const t_node = editor.getNode(target.nodeId);
+        if (!t_node) {
+          console.log('Node not found: ${target.nodeId}')
+          return false;
+        }
         editor.addConnection(
           new Connection(
-            editor.getNode(source.nodeId),
+            s_node,
             source.key as never,
-            editor.getNode(target.nodeId),
+            t_node,
             target.key as never
           )
         );
@@ -143,8 +152,8 @@ export async function createEditor(container: HTMLElement) {
           if (context.payload !== null) {
             // console.table(context.payload)
             if (context.payload instanceof CustomInputControl) {
-              if (context.payload.label == 'utterance' ||
-                context.payload.label == '発話') {
+              if (context.payload.label == guiText("node_sys_utter") ||
+                context.payload.label == guiText("node_usr_condition")) {
                 return CustomControl;   // textAreaのコントロール
               }
               else if (context.payload.type == 'number'
@@ -221,30 +230,6 @@ export async function createEditor(container: HTMLElement) {
 
   AreaExtensions.simpleNodesOrder(area);
 
-  // ★インサートモードは無効にする
-  // insertableNodes(area, {
-  //   async createConnections(node, connection) {
-  //     await editor.addConnection(
-  //       new Connection(
-  //         editor.getNode(connection.source),
-  //         connection.sourceOutput,
-  //         node,
-  //         "state"
-  //       )
-  //     );
-  //     await editor.addConnection(
-  //       new Connection(
-  //         node,
-  //         "next",
-  //         editor.getNode(connection.target),
-  //         connection.targetInput
-  //       )
-  //     );
-  //     arrange.layout({
-  //       applier: animatedApplier
-  //     });
-  //   }
-  // });
 
   // --------------------------
   // initial drawing

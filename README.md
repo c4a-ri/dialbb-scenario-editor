@@ -36,8 +36,7 @@ The dialbb-scenario-editor requires two steps of generation.
 
 - Build frontend according to [the document](frontend/README-ja.md)
 
-- Build frontend to App according to [the document](dialbb_scenario_editor/electron-build-ja.md)
+- Build App according to [the document](dialbb_scenario_editor/electron-build-ja.md)
 
-- DialBB Developer Documentat : [the document](electron-developper-setup-ja.md)
 
 (c) C4A Research Institute, Inc.

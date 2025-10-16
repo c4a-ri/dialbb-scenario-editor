@@ -16,7 +16,7 @@ export class userNode extends Classic.Node<
   >
   implements DataflowNode {
   width = 220;
-  height = 390;
+  height = 460;
   nodeId = "";
   title = guiText("node_usr_title");
 
@@ -38,10 +38,10 @@ export class userNode extends Classic.Node<
       "seqnum",
       new CustomInputControl("number", guiText("node_usr_priority"), { initial: seqnum, readonly: true })
     );
-    // ユーザ発話
+    // ユーザ発話（不要になったので非表示）
     this.addControl(
       "utterance",
-      new CustomInputControl("text", guiText("node_usr_utter"), { initial: userUtter, readonly: true })
+      new CustomInputControl("text", "", { initial: userUtter, readonly: true }, true)
     );
     // ユーザ発話タイプ
     this.addControl(

@@ -22,7 +22,7 @@ const state = reactive({
   priorityNum: ref(0)
 })
 
-const typeItems = ref(["example-1", "example-2", "example-3", "othe"]);
+let typeItems = ref(["initial", "error", "final", "other"]);
 const showModal = ref(false);
 const btnLabel_save = guiText("btn_save");
 
@@ -109,9 +109,10 @@ onMounted(async () => {
 
     // Nodeを生成する
     const st_types = await editor.value.openModule(data);
-    // 取得した発話タイプ一覧をプルダウンリストに初期設定する
+    // 取得した発話タイプ一覧をプルダウンリストに初期値に追加する
     console.log("Types:"+st_types);
-    typeItems.value = st_types;
+    typeItems.value = Array.from(new Set([...typeItems.value, ...st_types]));
+   
   }
 
   // Undo/Redoの履歴開始

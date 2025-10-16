@@ -48,7 +48,7 @@ const data = reactive({
   sys_type: guiText("setting_sys_type"),
   sys_utter: guiText("setting_sys_utter"),
   usr_priority: guiText("setting_usr_priority"),
-  usr_utter: guiText("setting_usr_utter"),
+  // usr_utter: guiText("setting_usr_utter"),
   usr_type: guiText("setting_usr_type"),
   usr_condition: guiText("setting_usr_condition"),
   usr_action: guiText("setting_usr_action"),
@@ -144,11 +144,11 @@ defineExpose({
                       <input type="number" id="user-num" v-model="inputPriNum"
                                   title="Input the priority number in the state"></input>
                   </div>
-                  <div class="mb-3">
+                  <!-- <div class="mb-3">
                       <label for="user-utter" class="col-form-label">{{ data.usr_utter }}:</label>
                       <textarea class="form-control" id="user-utter" v-model="inputUser"
                                   title="Input the user utterance example"></textarea>
-                  </div>
+                  </div> -->
                   <div class="mb-3">
                       <label for="utter-type" class="col-form-label">{{ data.usr_type }}:</label>
                       <textarea class="form-control" id="utter-type" v-model="inputType"
@@ -201,5 +201,9 @@ color: #42b983;
 }
 .fade-enter, .fade-leave-to {
   opacity: 0;
+}
+
+#condition {
+  height: 150px;
 }
 </style>
