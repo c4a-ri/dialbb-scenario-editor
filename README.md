@@ -1,6 +1,6 @@
 # DialBB Scenario Editor
 
-ver. 1.0.0
+ver. 1.1.0
 
 DialBB Scenario Editor contains GUI scenario editor for DialBB-NC ([DialBB](https://c4a-ri.github.io/dialbb/)  No-Code tool).
 
@@ -13,7 +13,7 @@ The frontend installer can be downloaded from [this page](https://c4a-ri.github.
 
 ## Install
 
-Double-click installer. &emsp;e.g. `scenario-editor-installer-1.0.0-win.exe`
+Double-click installer. &emsp;e.g. `scenario-editor-installer-1.1.0-win.exe`
 
 ## Test
 
