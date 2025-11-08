@@ -27,7 +27,6 @@ import {
  } from "rete-history-plugin";
  
 import { easeInOut } from "popmotion";
-import { insertableNodes } from "./insert-node";
 import { exportGraph } from "./outputData";
 
 import { Modules } from "./modules";
@@ -35,7 +34,7 @@ import {
   systemNode,
   userNode
 } from "./nodes";
-import { clearEditor } from "./utils";
+import { clearEditor, guiText } from "./utils";
 import { createNode, importEditor } from "./import";
 import rootModule from "../data/base.json";
 
@@ -110,11 +109,21 @@ export async function createEditor(container: HTMLElement) {
       const { editor } = context;
       if (source && target) {
         // console.log('addConnection:'+source.key+'==>'+target.key)
+        const s_node = editor.getNode(source.nodeId);
+        if (!s_node) {
+          console.log('Node not found: ${source.nodeId}')
+          return false;
+        }
+        const t_node = editor.getNode(target.nodeId);
+        if (!t_node) {
+          console.log('Node not found: ${target.nodeId}')
+          return false;
+        }
         editor.addConnection(
           new Connection(
-            editor.getNode(source.nodeId),
+            s_node,
             source.key as never,
-            editor.getNode(target.nodeId),
+            t_node,
             target.key as never
           )
         );
@@ -143,8 +152,8 @@ export async function createEditor(container: HTMLElement) {
           if (context.payload !== null) {
             // console.table(context.payload)
             if (context.payload instanceof CustomInputControl) {
-              if (context.payload.label == 'utterance' ||
-                context.payload.label == '発話') {
+              if (context.payload.label == guiText("node_sys_utter") ||
+                context.payload.label == guiText("node_usr_condition")) {
                 return CustomControl;   // textAreaのコントロール
               }
               else if (context.payload.type == 'number'
@@ -175,7 +184,7 @@ export async function createEditor(container: HTMLElement) {
   arrange.addPreset(ArrangePresets.classic.setup());
   area.use(arrange);
 
-  // アンドゥ機能の登録
+  // Undo/Redo setup
   history.addPreset(HistoryPresets.classic.setup());
   HistoryExtensions.keyboard(history);
   area.use(history);
@@ -184,8 +193,8 @@ export async function createEditor(container: HTMLElement) {
   // コンテキストメニューの定義
   const contextMenu = new ContextMenuPlugin<Schemes>({
     items: ContextMenuPresets.classic.setup([
-      ["システムノード追加", () => createNode(context, "systemNode", null)],
-      ["ユーザノード追加", () => createNode(context, "userNode", null)],
+      [guiText("contextMenu_sys"), () => createNode(context, "systemNode", null)],
+      [guiText("contextMenu_usr"), () => createNode(context, "userNode", null)],
     ])
   });
   area.use(contextMenu);
@@ -221,30 +230,6 @@ export async function createEditor(container: HTMLElement) {
 
   AreaExtensions.simpleNodesOrder(area);
 
-  // ★インサートモードは無効にする
-  // insertableNodes(area, {
-  //   async createConnections(node, connection) {
-  //     await editor.addConnection(
-  //       new Connection(
-  //         editor.getNode(connection.source),
-  //         connection.sourceOutput,
-  //         node,
-  //         "state"
-  //       )
-  //     );
-  //     await editor.addConnection(
-  //       new Connection(
-  //         node,
-  //         "next",
-  //         editor.getNode(connection.target),
-  //         connection.targetInput
-  //       )
-  //     );
-  //     arrange.layout({
-  //       applier: animatedApplier
-  //     });
-  //   }
-  // });
 
   // --------------------------
   // initial drawing
@@ -277,7 +262,7 @@ export async function createEditor(container: HTMLElement) {
   }
 
   (window as any).area = area;
-  
+
   // --------------------------
   // Reset Editor
   // --------------------------
@@ -318,7 +303,7 @@ export async function createEditor(container: HTMLElement) {
 
       try {
         // サーバに保存リクエスト送信(POST)
-        const response = await fetch('/save', {
+        const response = await fetch('http://localhost:5000/save', {
           method: 'POST',
           body: formData
         });
@@ -341,10 +326,19 @@ export async function createEditor(container: HTMLElement) {
     return {};
   }
 
+  // --------------------------
+  // Undo/Redo start up
+  // --------------------------
+  async function historyStart() {
+    // Reset history when loading initial node completes.
+    history.clear();
+  }
+
   return {
     resetEditor,
     openModule,
     saveModule,
+    historyStart,
     destroy: () => {
       console.log("area.destroy1", area.nodeViews.size);
       area.destroy();

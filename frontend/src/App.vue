@@ -6,7 +6,7 @@ import AddNewType from './components/AddNewType.vue';
 import InfoDialog from './components/InfoDialog.vue';
 import { Space, Button } from 'ant-design-vue';
 import "./rete/styles.css";
-
+import { guiText } from "./rete/utils";
 
 const rete = ref<HTMLElement>()
 const editor = ref()
@@ -22,9 +22,9 @@ const state = reactive({
   priorityNum: ref(0)
 })
 
-const jsonDataPath = ref('static/data/init.json')
-const typeItems = ref(["example-1", "example-2", "example-3", "othe"])
-const showModal = ref(false)
+let typeItems = ref(["initial", "error", "final", "other"]);
+const showModal = ref(false);
+const btnLabel_save = guiText("btn_save");
 
 // データセーブ[Save]
 const doExport =  async () => {
@@ -34,7 +34,7 @@ const doExport =  async () => {
     openInformationDialog('Warning', result['warning']);
   }
   else {
-    openInformationDialog('Information', 'データを保存しました。');
+    openInformationDialog('Information', guiText('msg_data_saved'));
   }
 }
 
@@ -75,24 +75,48 @@ onMounted(async () => {
   if (rete.value) {
     editor.value = await createEditor(rete.value);
 
+    // 初期ファイルの場所を取得（development/productionで違う）
+    let jsonDataPath = ""
+    let langFilePath = '';
+    console.log("env.development = "+import.meta.env.DEV)
+    if (import.meta.env.DEV) {
+      // Debug環境'development'では、projectのstatic配下
+      jsonDataPath = 'static/data/init.json'
+      // 多言語ファイルのパス
+      langFilePath = 'static/data/gui_editor_text.yml'
+    }
+    else if (window.electronAPI?.getUserDataPath) {
+      // Electronビルド後はアプリインストール環境のデータ
+      const appPath = await window.electronAPI.getUserDataPath();
+      jsonDataPath = window.electronAPI?.joinPath(appPath, 'init.json');
+      // 多言語ファイルのパス
+      langFilePath = window.electronAPI?.joinPath(appPath, 'gui_editor_text.yml')
+    }
+    console.log("##> Path of the init.json = ", jsonDataPath);
+
     // 初期データを読み込む
     let data = {};
     try {
-      const response = await fetch(jsonDataPath.value); // 外部ファイルの取得
+      const response = await fetch(jsonDataPath); // 外部ファイルの取得
       if (!response.ok) {
-        throw new Error('Failed to fetch file. '+jsonDataPath.value);
+        throw new Error('Failed to fetch file. '+jsonDataPath);
       }
       data = await response.json(); // JSONデータに設定
     } catch (error) {
-      console.log('Failed to fetch file. '+jsonDataPath.value);
+      console.log('Failed to fetch file. '+jsonDataPath);
       console.error(error);
     }
+
     // Nodeを生成する
     const st_types = await editor.value.openModule(data);
-    // 取得した発話タイプ一覧をプルダウンリストに初期設定する
+    // 取得した発話タイプ一覧をプルダウンリストに初期値に追加する
     console.log("Types:"+st_types);
-    typeItems.value = st_types;
+    typeItems.value = Array.from(new Set([...typeItems.value, ...st_types]));
+   
   }
+
+  // Undo/Redoの履歴開始
+  editor.value.historyStart();
 })
 
 </script>
@@ -107,7 +131,7 @@ onMounted(async () => {
     <header>
       <Space class="container" size="small">
         <h3>DialBB GUI Scenario Editor</h3>
-        <Button type="primary" class="custom-button" size="middle" @click="doExport()">Save</Button>
+        <Button type="primary" class="custom-button" size="middle" @click="doExport()">{{ btnLabel_save }}</Button>
       </Space>
       <Button id="openModalBtn" class="hidden" size="small" @click="onChildMethodClick">
       Open Modal</Button>
