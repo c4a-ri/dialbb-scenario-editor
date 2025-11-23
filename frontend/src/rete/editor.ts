@@ -316,11 +316,12 @@ export async function createEditor(container: HTMLElement) {
         console.table(responseData);
         // const msg = JSON.stringify(responseData.text);
         if (responseData.message && responseData.message != '') {
-          alert(responseData.message);
+          return {'warning': responseData.message};
         }
       }
       catch (error: any) {
         console.error(error.message);
+        return {'warning': error.message};
       }
     }
     return {};

@@ -1,6 +1,6 @@
 {
   "name": "dialbb-scenario-editor",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "DialBB Scenario Editor for creating and editing scenarios",
   "main": "main.js",
   "scripts": {
