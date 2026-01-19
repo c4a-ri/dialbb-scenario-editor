@@ -25,7 +25,7 @@
   
 <style lang="scss" scoped>
   @use "sass:math";
-  @import "./vars";
+  @use "./vars" as *;
   
 input {
   width: 60px;

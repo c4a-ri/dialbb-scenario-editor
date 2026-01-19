@@ -74,7 +74,7 @@
   
 <style lang="scss" scoped>
   @use "sass:math";
-  @import "./vars";
+  @use "./vars" as *;
   
   .node {
     background: rgba(110, 173, 255, 0.774);
